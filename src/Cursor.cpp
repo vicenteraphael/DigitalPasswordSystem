@@ -1,50 +1,45 @@
 #include "Cursor.h"
 
-Cursor::Cursor(uint8_t startY, uint8_t startX, LiquidCrystal &lcd) : _startY(startY), _startX(startY), _lcd(lcd) {
-    _y = _startY;
+Cursor::Cursor(const uint8_t columns, const uint8_t rows, LiquidCrystal &lcd) : _maxX(columns), _maxY(rows), _lcd(lcd){
     _x = _startX;
+    _y = _startY;
 }
 
-void Cursor::resetCursor(){
-    _y = _startY;
+void Cursor::begin(const uint8_t columns, const uint8_t rows){
+    _lcd.begin(columns, rows);
+    _lcd.setCursor(_startX, _startY);
+    _lcd.blink();
+}
+
+void Cursor::reset(){
     _x = _startX;
+    _y = _startY;
+}
   
-    _lastY = _startY;
-    _lastX = _startX;
-  }
-  
-void Cursor::increaseCursor(){
-    _lastY = _y;
-    _lastX = _x;
-
+void Cursor::increase(){
     // Increase normally
-    if (_y < Y_MAX) {
-        ++_y;
-    }
-
-    // Go to next line
-    else if (_x == X_MIN){
-        _y = _startY;
+    if (_x < _maxX) {
         ++_x;
     }
 
-    _lcd.setCursor(_y, _x);
+    // Go to next line
+    else if (_y == Y_MIN){
+        _x = _startX;
+        ++_y;
+    }
+
+    _lcd.setCursor(_x, _y);
 }
 
-void Cursor::decreaseCursor(){
+void Cursor::decrease(){
     // Go to previous line
-    if (_x > X_MIN && _y == _startY) {
-        --_x;
-        _y = Y_MAX;
-
-        _lastX = 0;
-        _lastY = Y_MAX - 1;
+    if (_y > X_MIN && _x == _startX) {
+        --_y;
+        _x = _maxX;
     }
     // Decrease normally
-    else if (_y > _startY) {
-        --_y;
-        _lastY = _y - 1;
+    else if (_x > _startX) {
+        --_x;
     }
-
     _lcd.setCursor(_y, _x);
 }

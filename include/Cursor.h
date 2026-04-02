@@ -6,28 +6,29 @@
 #define Y_MIN (0)
 #define X_MIN (0)
 
-#define Y_MAX (15)
-#define X_MAX (1)
-
 class Cursor {
-    public:
+
+    private:
+
+        const uint8_t _maxX;
+        const uint8_t _maxY;
+
+        uint8_t _startX;
+        uint8_t _startY;
+
         LiquidCrystal &_lcd;
 
-        Cursor(uint8_t startY, uint8_t startX, LiquidCrystal &lcd);
-    private:
-        const uint8_t _startY;
-        const uint8_t _startX;
-
-        uint8_t _y;
         uint8_t _x;
+        uint8_t _y;
 
-        uint8_t _lastY;
-        uint8_t _lastX;
+    public:
+        Cursor(const uint8_t columns, const uint8_t rows, LiquidCrystal &lcd);
 
+        void begin(const uint8_t _startX, const uint8_t _startY);
 
-        void resetCursor();
-        void increaseCursor();
-        void decreaseCursor();
+        void reset();
+        void increase();
+        void decrease();
 };
 
 #endif
