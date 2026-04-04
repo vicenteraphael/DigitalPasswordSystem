@@ -2,41 +2,31 @@
 #define DIGITALPASSWORDSYSTEM_H
 
 #include <Keypad.h>
-#include "Cursor.h"
 #include "Input.h"
 #include "Buzzer.h"
+#include "PasswordManager.h"
+#include "KeypadManager.h"
+#include "DisplayManager.h"
 
-enum Operation {
-    ENTER = 'A',
-    CHANGE_PASSWORD = 'B',
-    CLEAR = 'C',
-    DELETE = 'D',
-    DIGIT,
-    NONE
-};
+/*
+Add verification for complete initialization
+*/
 
 class DigitalPasswordSystem {
 
     private:
 
-        char _password[MAX_SIZE];
-        uint8_t _passwordSize = strlen(_password);
+        PasswordManager *passwordManager;
+        KeypadManager *keypadManager;
+        DisplayManager *displayManager;
 
         Input _input;
-        char _key;
 
-        LiquidCrystal *_lcd;
-        Cursor *_cursor;
-        Keypad *_keypad;
         Buzzer *_buzzer;
 
-        Operation handle_key();
+        KeyType handleKey();
 
-        void check_unlocked();
-
-        void warning(const char *line1, const char *line2 = "");
-
-        Input readInput();
+        void checkUnlocked();
 
         bool handleCurrentPassword();
         char *readNewPassword();
@@ -57,13 +47,13 @@ class DigitalPasswordSystem {
 
         void begin(const uint8_t columns, const uint8_t rows, const uint8_t startY, const uint8_t startX);
 
-        Operation read_key();
+        Input readInput();
 
         void enter();
-        void change_password();
+        void changePassword();
         void clear();
         void _delete();
-        void update_input();
+        void updateInput();
 };
 
 #endif

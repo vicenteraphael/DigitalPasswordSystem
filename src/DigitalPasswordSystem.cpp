@@ -1,27 +1,21 @@
 #include "DigitalPasswordSystem.h"
 
-#define WARNING_DELAY (100)
-
 #define G4 (523)
 #define BUZZ_DURATION (2000)
 
-static inline bool equal_strings(const char *string1, const char *string2) {
-    return strcmp(string1, string2) == 0;
-}
 
 // ================================ Custom Constructors ================================
 
 void DigitalPasswordSystem::setPassword(const char* password) {
-    strncpy(_password, password, strlen(password) - 1);
-    _password[strlen(password) - 1] = '\0';
+    passwordManager->set(password);
 }
 
 void DigitalPasswordSystem::setLiquidCrystal(LiquidCrystal &lcd) {
-    _lcd = &lcd;
+    displayManager->setLiquidCrystal(lcd);
 }
 
 void DigitalPasswordSystem::setKeypad(Keypad &keypad) {
-    _keypad = &keypad;
+    keypadManager->set(keypad);
 }
 
 void DigitalPasswordSystem::setBuzzer(int buzzerPin) {
@@ -35,6 +29,10 @@ void DigitalPasswordSystem::set(const char *password, LiquidCrystal &lcd, Keypad
     setBuzzer(buzzerPin);
 }
 
+void DigitalPasswordSystem::begin(const uint8_t columns, const uint8_t rows, const uint8_t startX, const uint8_t startY) {
+    displayManager->setCursor(columns, rows, startX, startY);
+}
+
 
 // ================================ Constructors ================================
 
@@ -44,89 +42,57 @@ DigitalPasswordSystem::DigitalPasswordSystem(const char *password, LiquidCrystal
     set(password, lcd, keypad, buzzerPin);
 }
 
-void DigitalPasswordSystem::begin(const uint8_t columns, const uint8_t rows, const uint8_t startX, const uint8_t startY) {
-    _cursor = new Cursor(columns, rows, *_lcd);
-    _cursor->begin(startX, startY);
-}
-
+// Destructor
 DigitalPasswordSystem::~DigitalPasswordSystem() {
-    if (_cursor) delete _cursor;
     if (_buzzer) delete _buzzer;
 }
 
 
 // ================================ INPUT ================================
 
-Operation DigitalPasswordSystem::read_key() {
-  _key = _keypad->getKey();
-
-  if (_key) return handle_key();
-
-  _buzzer->update();
-
-  return NONE;
+Input DigitalPasswordSystem::readInput() {
+    while (true)
+        if (keypadManager->readKey() == ENTER)
+            return _input;
 }
 
-Operation DigitalPasswordSystem::handle_key() {
+KeyType DigitalPasswordSystem::handleKey() {
   
-    if (_key == ENTER) {
-        enter();
-        return ENTER;
-    }
-    else if (_key == CHANGE_PASSWORD){
-        change_password();
-        return CHANGE_PASSWORD;
-    }
-    else if (_key == DELETE && _input.index > 0){
-        _delete();
-        return DELETE;
-    } 
-    else if (_key == CLEAR) {
-        clear();
-        return CLEAR;
-    } 
-    else if (_input.index < _passwordSize - 1) {
-        update_input();
+    switch (keypadManager->_key) {
+        case ENTER:
+            enter();
+            return ENTER;
+        case CHANGE_PASSWORD:
+            changePassword();
+            return CHANGE_PASSWORD;
+        case DELETE:
+            _delete();
+            return DELETE;
+        case CLEAR:
+            clear();
+            return CLEAR;
+        default:
+            if (_input.index < passwordManager->getPasswordSize() - 1) {
+                updateInput();
+                return DIGIT;
+            }
     }
 
     _buzzer->buzz(G4, BUZZ_DURATION);
     
-    return DIGIT;
-}
-
-// apply state machine!
-Input DigitalPasswordSystem::readInput() {
-    while (true)
-        if (read_key() == ENTER)
-            return _input;
+    return NONE;
 }
 
 // password manager
-void DigitalPasswordSystem::check_unlocked() {
-  _lcd->clear();
+void DigitalPasswordSystem::checkUnlocked() {
+  displayManager->clear();
   
-  if (equal_strings(_input.string, _password)) warning("UNLOCKED");
-  else warning("INCORRECT");
+  if (passwordManager->check(_input.string))
+    displayManager->showUnlocked();
+  else
+    displayManager->showIncorrect();
   
   clear();
-}
-
-// WARNING
-
-void DigitalPasswordSystem::warning(const char *line1, const char *line2) {
-  _lcd->clear();
-  _lcd->noBlink();
-
-  _lcd->setCursor((16 - strlen(line1)) / 2, 0);
-  _lcd->print(line1);
-
-  if (line2 && line2[0] != '\0') {
-    _lcd->setCursor((16 - strlen(line2)) / 2, 1);
-    _lcd->print(line2);
-  }
-
-  delay(WARNING_DELAY);
-  _lcd->blink();
 }
 
 
@@ -137,67 +103,58 @@ void DigitalPasswordSystem::enter() {
 }
 
 bool DigitalPasswordSystem::handleCurrentPassword() {
-    warning("ENTER CURRENT", "PASSWORD");
-    clear();
-    _lcd->print("C:");
+    displayManager->showEnterCurrentPassword();
 
-    return equal_strings(readInput().string, _password);
+    displayManager->showInitialText("C:");
+
+    return strcmp(readInput().string, passwordManager->getPassword()) == 0;
 }
 
 char *DigitalPasswordSystem::readNewPassword() {
-    warning("INFORM NEW", "PASSWORD");
-    
-    _lcd->clear();
-    _lcd->print("N:");
+    displayManager->showEnterNewPassword();
+
+    displayManager->showInitialText("N:");
 
     return readInput().string;
 }
 
 bool DigitalPasswordSystem::handleConfirmNewPassword(char *newPassword) {
-    warning("CONFIRM NEW", "PASSWORD");
-    _lcd->clear();
-    _lcd->print("N:");
+    displayManager->showConfirmNewPassword();
+    
+    displayManager->showInitialText("N:");
 
-    return equal_strings(readInput().string, newPassword);
+    return strcmp(readInput().string, newPassword) == 0;
 }
 
-void DigitalPasswordSystem::change_password() {
+void DigitalPasswordSystem::changePassword() {
 
     if (!handleCurrentPassword()) {
-        warning("INCORRECT");
-        clear();
+        displayManager->showIncorrect();
         return;
     }
 
     char *newPassword = readNewPassword();
 
     if (!handleConfirmNewPassword(newPassword)) {
-        warning("PASSWORDS", "DON'T MATCH");
+        displayManager->showPasswordsDontMatch();
     }
     else {
-        strcpy(_password, newPassword);
-        warning("SUCCESS");
+        passwordManager->set(newPassword);
+        displayManager->showSuccess();
     }
 }
 
 void DigitalPasswordSystem::clear(){
-    _lcd->clear();
-    _cursor->reset();
-
+    displayManager->clear();
     _input.clear();
 }
 
 void DigitalPasswordSystem::_delete(){  
     _input.pop();
-
-    _cursor->decrease();
-    _cursor->decrease();
-    _lcd->print(' ');
+    displayManager->_delete();
 }
 
-void DigitalPasswordSystem::update_input(){
-    _input.add(_key);
-    _lcd->print(_key);
-    
-    _cursor->increase();
+void DigitalPasswordSystem::updateInput(){
+    _input.add(keypadManager->_key);
+    displayManager->putChar(keypadManager->_key);
 }
