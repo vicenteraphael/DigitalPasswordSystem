@@ -1,25 +1,25 @@
 #include "Buzzer.h"
 
-Buzzer::Buzzer(int buzzerPin) : _pin(buzzerPin) {}
+Buzzer::Buzzer(const int buzzerPin) : _pin(buzzerPin) {}
 
-void Buzzer::buzz(uint16_t note, unsigned long duration) {
+void Buzzer::start(uint16_t note, unsigned long duration) {
     _duration = duration;
     _lastBuzzTime = millis();
     
     if (_state == ON) {
-        unbuzz();
+        stop();
         delay(10);
     }
 
     tone(_pin, note, duration);   
 }
 
-void Buzzer::unbuzz() {
+void Buzzer::stop() {
     noTone(_pin);
 }
 
 void Buzzer::update() {
     if (_state == ON && (millis() - _lastBuzzTime >= _duration)) {
-        unbuzz();
+        stop();
     }
 }

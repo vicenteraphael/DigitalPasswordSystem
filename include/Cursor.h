@@ -3,32 +3,22 @@
 
 #include <LiquidCrystal.h>
 
-#define Y_MIN (0)
-#define X_MIN (0)
+struct Cursor {
 
-class Cursor {
+    const uint8_t _maxX = 28;
+    const uint8_t _maxY = 28;
 
-    private:
+    const uint8_t _startX = 2;
+    const uint8_t _startY = 2;
 
-        const uint8_t _maxX;
-        const uint8_t _maxY;
+    uint8_t _x = _startX;
+    uint8_t _y = _startY;
 
-        uint8_t _startX;
-        uint8_t _startY;
+    Cursor(const uint8_t maxX, const uint8_t maxY);
 
-        LiquidCrystal &_lcd;
-
-        uint8_t _x;
-        uint8_t _y;
-
-    public:
-        Cursor(const uint8_t columns, const uint8_t rows, LiquidCrystal &lcd);
-
-        void begin(const uint8_t _startX, const uint8_t _startY);
-
-        void reset();
-        void increase();
-        void decrease();
+    void reset();
+    void increase();
+    void decrease();
 };
 
 #endif

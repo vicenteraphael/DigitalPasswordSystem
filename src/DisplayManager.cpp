@@ -2,18 +2,21 @@
 
 #define WARNING_DELAY (100)
 
-void DisplayManager::setLiquidCrystal(LiquidCrystal &lcd) {
+void DisplayManager::setDisplay(LiquidCrystal &lcd) {
     _lcd = &lcd;
 }
 
-void DisplayManager::setCursor(const uint8_t columns, const uint8_t rows, const uint8_t startX, const uint8_t startY) {
-    _cursor = new Cursor(columns, rows, *_lcd);
-    _cursor->begin(startX, startY);
+DisplayManager::DisplayManager(LiquidCrystal &lcd) {
+    setDisplay(lcd);
 }
 
-DisplayManager::DisplayManager(LiquidCrystal &lcd, const uint8_t columns, const uint8_t rows, const uint8_t startX, const uint8_t startY) {
-    setLiquidCrystal(lcd);
-    setCursor(columns, rows, startX, startY);
+void DisplayManager::begin(const uint8_t columns, const uint8_t rows) {
+    _lcd->begin(columns, rows);
+    _cursor = new Cursor(columns, rows);
+}
+
+void DisplayManager::updateCursorDisplay() {
+    _lcd->setCursor(_cursor->_x, _cursor->_y);
 }
 
 void DisplayManager::print(const char *line1, const char *line2) {
@@ -36,11 +39,13 @@ void DisplayManager::print(const char *line1, const char *line2) {
 void DisplayManager::putChar(char ch) {
     _lcd->print(ch);
     _cursor->increase();
+    updateCursorDisplay();
 }
 
 void DisplayManager::_delete() {
     _cursor->decrease();
     _cursor->decrease();
+    updateCursorDisplay();
     _lcd->print(' ');
 }
 

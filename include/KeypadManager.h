@@ -20,8 +20,6 @@ class KeypadManager {
         Keypad *_keypad;
     
     public:
-        char _key;
-
         KeypadManager(Keypad &keypad);
 
         void set(Keypad &keypad);

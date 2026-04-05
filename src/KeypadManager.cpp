@@ -9,5 +9,5 @@ KeypadManager::KeypadManager(Keypad &keypad) {
 }
 
 char KeypadManager::readKey() {
-    return _key = _keypad->getKey();
+    return _keypad->getKey();
 }

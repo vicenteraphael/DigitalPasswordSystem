@@ -2,8 +2,7 @@
 #define INPUT_H
 
 #include <Arduino.h>
-
-#define MAX_SIZE (28)
+#include "MaxSize.h"
 
 struct Input {
     char string[MAX_SIZE];

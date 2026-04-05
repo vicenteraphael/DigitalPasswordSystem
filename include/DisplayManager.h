@@ -11,11 +11,13 @@ class DisplayManager {
         LiquidCrystal *_lcd;
         Cursor *_cursor;
 
+        void updateCursorDisplay();
     public:
-        void setLiquidCrystal(LiquidCrystal &_lcd);
-        void setCursor(const uint8_t columns, const uint8_t rows, const uint8_t startX, const uint8_t startY);
+        void setDisplay(LiquidCrystal &_lcd);
 
-        DisplayManager(LiquidCrystal &lcd, const uint8_t columns, const uint8_t rows, const uint8_t startX, const uint8_t startY);
+        DisplayManager(LiquidCrystal &lcd);
+
+        void begin(const uint8_t columns, const uint8_t rows);
 
         void print(const char *line1, const char *line2 = "");
         void putChar(char ch);

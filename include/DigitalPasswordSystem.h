@@ -8,20 +8,25 @@
 #include "KeypadManager.h"
 #include "DisplayManager.h"
 
-/*
-Add verification for complete initialization
-*/
+
+/**
+ * TODO:
+ * Add initialization verification
+ * Ensure password length fits the LCD size
+ * Add SHA-256
+ * Add EEPROM password storage
+ * Add state machine
+ * Add increasing blocking timeout
+ * Add event functions
+ */
+
 
 class DigitalPasswordSystem {
 
     private:
-
-        PasswordManager *passwordManager;
-        KeypadManager *keypadManager;
-        DisplayManager *displayManager;
-
-        Input _input;
-
+        PasswordManager *_passwordManager;
+        KeypadManager *_keypadManager;
+        DisplayManager *_displayManager;
         Buzzer *_buzzer;
 
         KeyType handleKey();
@@ -33,19 +38,20 @@ class DigitalPasswordSystem {
         bool handleConfirmNewPassword(char *newPassword);
 
     public:
+        char _key;
+        Input _input;
 
         void setPassword(const char *password);
-        void setLiquidCrystal(LiquidCrystal &lcd);
+        void setDisplay(LiquidCrystal &lcd);
         void setKeypad(Keypad &keypad);
         void setBuzzer(int buzzerPin);
         void set(const char *password, LiquidCrystal &lcd, Keypad &keypad, int buzzerPin);
 
+        void begin(const uint8_t columns, const uint8_t rows);
+
         DigitalPasswordSystem();
         DigitalPasswordSystem(const char *password, LiquidCrystal &lcd, Keypad &keypad, int buzzerPin);
-
         ~DigitalPasswordSystem();
-
-        void begin(const uint8_t columns, const uint8_t rows, const uint8_t startY, const uint8_t startX);
 
         Input readInput();
 

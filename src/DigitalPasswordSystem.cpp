@@ -7,15 +7,15 @@
 // ================================ Custom Constructors ================================
 
 void DigitalPasswordSystem::setPassword(const char* password) {
-    passwordManager->set(password);
+    _passwordManager->set(password);
 }
 
-void DigitalPasswordSystem::setLiquidCrystal(LiquidCrystal &lcd) {
-    displayManager->setLiquidCrystal(lcd);
+void DigitalPasswordSystem::setDisplay(LiquidCrystal &lcd) {
+    _displayManager->setDisplay(lcd);
 }
 
 void DigitalPasswordSystem::setKeypad(Keypad &keypad) {
-    keypadManager->set(keypad);
+    _keypadManager->set(keypad);
 }
 
 void DigitalPasswordSystem::setBuzzer(int buzzerPin) {
@@ -24,13 +24,9 @@ void DigitalPasswordSystem::setBuzzer(int buzzerPin) {
 
 void DigitalPasswordSystem::set(const char *password, LiquidCrystal &lcd, Keypad &keypad, int buzzerPin) {
     setPassword(password);
-    setLiquidCrystal(lcd);
+    setDisplay(lcd);
     setKeypad(keypad);
     setBuzzer(buzzerPin);
-}
-
-void DigitalPasswordSystem::begin(const uint8_t columns, const uint8_t rows, const uint8_t startX, const uint8_t startY) {
-    displayManager->setCursor(columns, rows, startX, startY);
 }
 
 
@@ -47,18 +43,27 @@ DigitalPasswordSystem::~DigitalPasswordSystem() {
     if (_buzzer) delete _buzzer;
 }
 
+void DigitalPasswordSystem::begin(const uint8_t columns, const uint8_t rows) {
+    _displayManager->begin(columns, rows);
+}
+
 
 // ================================ INPUT ================================
 
+
+//apply state machine
 Input DigitalPasswordSystem::readInput() {
-    while (true)
-        if (keypadManager->readKey() == ENTER)
+    while (true) {
+        _key = _keypadManager->readKey();
+        KeyType operation = handleKey();
+        if (operation == ENTER)
             return _input;
+    }
 }
 
 KeyType DigitalPasswordSystem::handleKey() {
   
-    switch (keypadManager->_key) {
+    switch (_key) {
         case ENTER:
             enter();
             return ENTER;
@@ -72,25 +77,25 @@ KeyType DigitalPasswordSystem::handleKey() {
             clear();
             return CLEAR;
         default:
-            if (_input.index < passwordManager->getPasswordSize() - 1) {
+            if (_input.index < MAX_SIZE - 1) {
                 updateInput();
                 return DIGIT;
             }
     }
 
-    _buzzer->buzz(G4, BUZZ_DURATION);
+    _buzzer->start(G4, BUZZ_DURATION);
     
     return NONE;
 }
 
 // password manager
 void DigitalPasswordSystem::checkUnlocked() {
-  displayManager->clear();
+  _displayManager->clear();
   
-  if (passwordManager->check(_input.string))
-    displayManager->showUnlocked();
+  if (_passwordManager->check(_input.string))
+    _displayManager->showUnlocked();
   else
-    displayManager->showIncorrect();
+    _displayManager->showIncorrect();
   
   clear();
 }
@@ -103,25 +108,25 @@ void DigitalPasswordSystem::enter() {
 }
 
 bool DigitalPasswordSystem::handleCurrentPassword() {
-    displayManager->showEnterCurrentPassword();
+    _displayManager->showEnterCurrentPassword();
 
-    displayManager->showInitialText("C:");
+    _displayManager->showInitialText("C:");
 
-    return strcmp(readInput().string, passwordManager->getPassword()) == 0;
+    return strcmp(readInput().string, _passwordManager->getPassword()) == 0;
 }
 
 char *DigitalPasswordSystem::readNewPassword() {
-    displayManager->showEnterNewPassword();
+    _displayManager->showEnterNewPassword();
 
-    displayManager->showInitialText("N:");
+    _displayManager->showInitialText("N:");
 
     return readInput().string;
 }
 
 bool DigitalPasswordSystem::handleConfirmNewPassword(char *newPassword) {
-    displayManager->showConfirmNewPassword();
+    _displayManager->showConfirmNewPassword();
     
-    displayManager->showInitialText("N:");
+    _displayManager->showInitialText("N:");
 
     return strcmp(readInput().string, newPassword) == 0;
 }
@@ -129,32 +134,33 @@ bool DigitalPasswordSystem::handleConfirmNewPassword(char *newPassword) {
 void DigitalPasswordSystem::changePassword() {
 
     if (!handleCurrentPassword()) {
-        displayManager->showIncorrect();
+        _displayManager->showIncorrect();
         return;
     }
 
-    char *newPassword = readNewPassword();
+    char newPassword[MAX_SIZE];
+    strcpy(newPassword, readNewPassword());
 
     if (!handleConfirmNewPassword(newPassword)) {
-        displayManager->showPasswordsDontMatch();
+        _displayManager->showPasswordsDontMatch();
     }
     else {
-        passwordManager->set(newPassword);
-        displayManager->showSuccess();
+        _passwordManager->set(newPassword);
+        _displayManager->showSuccess();
     }
 }
 
 void DigitalPasswordSystem::clear(){
-    displayManager->clear();
+    _displayManager->clear();
     _input.clear();
 }
 
 void DigitalPasswordSystem::_delete(){  
     _input.pop();
-    displayManager->_delete();
+    _displayManager->_delete();
 }
 
 void DigitalPasswordSystem::updateInput(){
-    _input.add(keypadManager->_key);
-    displayManager->putChar(keypadManager->_key);
+    _input.add(_key);
+    _displayManager->putChar(_key);
 }

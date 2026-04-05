@@ -6,7 +6,7 @@
 #define ROWS (4)
 #define COLUMNS (4)
 
-#define PIEZO_PIN (A5)
+#define BUZZER_PIN (A5)
 
 
 // ------------- INSTANCES -------------
@@ -25,14 +25,13 @@ Keypad keypad = Keypad(makeKeymap(keys), row_pin, column_pin, ROWS, COLUMNS);
 
 LiquidCrystal lcd(4, 3, A0, A1, A2, A3);
 
-
-DigitalPasswordSystem dps("1234", lcd, keypad, A5);
+DigitalPasswordSystem dps("1234", lcd, keypad, BUZZER_PIN);
 
 
 // ------------- PROGRAM -------------
 
 void setup() {
-  dps.begin(16, 2, 2, 0);
+  dps.begin(16, 2);
 }
 
 void loop() {

@@ -2,8 +2,7 @@
 #define PASSWORDMANAGER_H
 
 #include <Arduino.h>
-
-#define MAX_SIZE (28)
+#include "MaxSize.h"
 
 class PasswordManager {
     
