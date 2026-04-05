@@ -4,15 +4,6 @@
 #include <Arduino.h>
 #include <Keypad.h>
 
-enum KeyType {
-    ENTER = 'A',
-    CHANGE_PASSWORD = 'B',
-    CLEAR = 'C',
-    DELETE = 'D',
-    DIGIT,
-    NONE
-};
-
 class KeypadManager {
     
     private:

@@ -4,7 +4,7 @@
 #define BUZZ_DURATION (2000)
 
 
-// ================================ Custom Constructors ================================
+// ================================ CUSTOM CONSTRUCTORS ================================
 
 void DigitalPasswordSystem::setPassword(const char* password) {
     _passwordManager->set(password);
@@ -30,7 +30,7 @@ void DigitalPasswordSystem::set(const char *password, LiquidCrystal &lcd, Keypad
 }
 
 
-// ================================ Constructors ================================
+// ================================ CONSTRUCTORS ================================
 
 DigitalPasswordSystem::DigitalPasswordSystem() = default;
 
@@ -43,52 +43,108 @@ DigitalPasswordSystem::~DigitalPasswordSystem() {
     if (_buzzer) delete _buzzer;
 }
 
+
+// ================================ INITIALIZATION ================================
+
 void DigitalPasswordSystem::begin(const uint8_t columns, const uint8_t rows) {
+    if (!_passwordManager || !_displayManager || !_keypadManager || !_buzzer) {
+        while(true);
+    }
+
     _displayManager->begin(columns, rows);
+    setKeymap();
+    _begun = true;
+}
+
+inline void DigitalPasswordSystem::assertBegun() {
+    if (!_begun) while(true);
+}
+
+
+// ================================ KEYMAP ================================
+
+void DigitalPasswordSystem::setKeymap() {
+    for (uint8_t i = 0; i < 256; ++i) {
+        _keymap[i] = KEY_NONE;
+    }
+    for (char ch = '0'; ch <= '9'; ++ch) {
+        _keymap[(uint8_t)ch] = KEY_DIGIT;
+    }
+    setKeyEnter('A');
+    setKeyChangePassword('B');
+    setKeyClear('C');
+    setKeyDelete('D');
+}
+
+void DigitalPasswordSystem::setKeyEnter(char key) {
+    setKeyAction(key, KEY_ENTER);
+}
+
+void DigitalPasswordSystem::setKeyChangePassword(char key) {
+    setKeyAction(key, KEY_CHANGE_PASSWORD);
+}
+
+void DigitalPasswordSystem::setKeyClear(char key) {
+    setKeyAction(key, KEY_CLEAR);
+}
+
+void DigitalPasswordSystem::setKeyDelete(char key) {
+    setKeyAction(key, KEY_DELETE);
+}
+
+void DigitalPasswordSystem::setKeyAction(char key, KeyType action) {
+    _keymap[(uint8_t)key] = action;
 }
 
 
 // ================================ INPUT ================================
 
 
+void update() {
+    return;
+}
+
 //apply state machine
 Input DigitalPasswordSystem::readInput() {
+    assertBegun();
     while (true) {
         _key = _keypadManager->readKey();
         KeyType operation = handleKey();
-        if (operation == ENTER)
+        if (operation == KEY_ENTER)
             return _input;
     }
 }
 
 KeyType DigitalPasswordSystem::handleKey() {
   
-    switch (_key) {
-        case ENTER:
+    switch (_keymap[(uint8_t)_key]) {
+        case KEY_ENTER:
             enter();
-            return ENTER;
-        case CHANGE_PASSWORD:
+            return KEY_ENTER;
+        case KEY_CHANGE_PASSWORD:
             changePassword();
-            return CHANGE_PASSWORD;
-        case DELETE:
+            return KEY_CHANGE_PASSWORD;
+        case KEY_DELETE:
             _delete();
-            return DELETE;
-        case CLEAR:
+            return KEY_DELETE;
+        case KEY_CLEAR:
             clear();
-            return CLEAR;
+            return KEY_CLEAR;
         default:
             if (_input.index < MAX_SIZE - 1) {
                 updateInput();
-                return DIGIT;
+                return KEY_DIGIT;
             }
     }
 
     _buzzer->start(G4, BUZZ_DURATION);
     
-    return NONE;
+    return KEY_NONE;
 }
 
-// password manager
+
+// ================================ SECURITY CHECKS ================================
+
 void DigitalPasswordSystem::checkUnlocked() {
   _displayManager->clear();
   
@@ -101,7 +157,7 @@ void DigitalPasswordSystem::checkUnlocked() {
 }
 
 
-// ================================ FUNCTIONS ================================
+// ================================ OPERATIONS ================================
 
 void DigitalPasswordSystem::enter() {
   _input.finish();
@@ -133,11 +189,13 @@ bool DigitalPasswordSystem::handleConfirmNewPassword(char *newPassword) {
 
 void DigitalPasswordSystem::changePassword() {
 
+    clear();
     if (!handleCurrentPassword()) {
         _displayManager->showIncorrect();
         return;
     }
 
+    clear();
     char newPassword[MAX_SIZE];
     strcpy(newPassword, readNewPassword());
 
