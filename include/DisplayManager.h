@@ -12,6 +12,7 @@ class DisplayManager {
         Cursor *_cursor;
 
         void updateCursorDisplay();
+        
     public:
         void setDisplay(LiquidCrystal &_lcd);
 

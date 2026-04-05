@@ -27,7 +27,6 @@ LiquidCrystal lcd(4, 3, A0, A1, A2, A3);
 
 DigitalPasswordSystem dps("1234", lcd, keypad, BUZZER_PIN);
 
-
 // ------------- PROGRAM -------------
 
 void setup() {

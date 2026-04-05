@@ -1,7 +1,7 @@
 #ifndef CURSOR_H
 #define CURSOR_H
 
-#include <LiquidCrystal.h>
+#include <Arduino.h>
 
 struct Cursor {
 

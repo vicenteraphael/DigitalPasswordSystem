@@ -1,7 +1,6 @@
 #ifndef DIGITALPASSWORDSYSTEM_H
 #define DIGITALPASSWORDSYSTEM_H
 
-#include <Keypad.h>
 #include "Input.h"
 #include "Buzzer.h"
 #include "PasswordManager.h"
@@ -14,6 +13,7 @@
  * Add initialization verification
  * Ensure password length fits the LCD size
  * Add SHA-256
+ * Add functions to define keytypes (operations)
  * Add EEPROM password storage
  * Add state machine
  * Add increasing blocking timeout

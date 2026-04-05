@@ -3,7 +3,6 @@
 
 #include <Arduino.h>
 #include <Keypad.h>
-#include "Input.h"
 
 enum KeyType {
     ENTER = 'A',
