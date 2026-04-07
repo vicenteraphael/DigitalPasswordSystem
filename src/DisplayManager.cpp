@@ -1,6 +1,6 @@
 #include "DisplayManager.h"
 
-#define WARNING_DELAY (100)
+#define DISPLAYING_TIME (100)
 
 void DisplayManager::setDisplay(LiquidCrystal &lcd) {
     _lcd = &lcd;
@@ -13,6 +13,17 @@ DisplayManager::DisplayManager(LiquidCrystal &lcd) {
 void DisplayManager::begin(const uint8_t columns, const uint8_t rows) {
     _lcd->begin(columns, rows);
     _cursor = new Cursor(columns, rows);
+}
+
+bool DisplayManager::update() {
+    if (!_isDisplaying) return false;
+    
+    if (millis() - _timeStartDisplaying >= DISPLAYING_TIME) {
+        _isDisplaying = false;
+        clear();
+        return true;
+    }
+    return false;
 }
 
 void DisplayManager::updateCursorDisplay() {
@@ -31,7 +42,9 @@ void DisplayManager::print(const char *line1, const char *line2) {
         _lcd->print(line2);
     }
 
-    delay(WARNING_DELAY);
+    _timeStartDisplaying = millis();
+    _isDisplaying = true;
+
     _lcd->blink();
     _cursor->reset();
 }
@@ -64,40 +77,32 @@ void DisplayManager::showInitialText(const char *initialText) {
 
 void DisplayManager::showEnterPassword() {
     print("ENTER PASSWORD");
-    _lcd->clear();
 }
 
 void DisplayManager::showIncorrect() {
     print("INCORRECT");
-    _lcd->clear();
 }
 
 void DisplayManager::showUnlocked() {
     print("UNLOCKED");
-    _lcd->clear();
 }
 
 void DisplayManager::showEnterCurrentPassword() {
     print("ENTER CURRENT", "PASSWORD");
-    _lcd->clear();
 }
 
 void DisplayManager::showEnterNewPassword() {
     print("ENTER NEW", "PASSWORD");
-    _lcd->clear();
 }
 
 void DisplayManager::showConfirmNewPassword() {
     print("CONFIRM NEW", "PASSWORD");
-    _lcd->clear();
 }
 
 void DisplayManager::showPasswordsDontMatch() {
     print("PASSWORDS", "DON'T MATCH");
-    _lcd->clear();
 }
 
 void DisplayManager::showSuccess() {
     print("SUCCESS");
-    _lcd->clear();
 }
