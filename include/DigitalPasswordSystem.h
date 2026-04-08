@@ -26,17 +26,9 @@ enum State {
     READING_NEW_PASSWORD,
     CONFIRMING_NEW_PASSWORD,
 
-    SHOWING_UNLOCKED,
-    SHOWING_INCORRECT,
-
-    SHOWING_ENTER_CURRENT_PASSWORD,
-    SHOWING_ENTER_NEW_PASSWORD,
-    SHOWING_CONFIRM_NEW_PASSWORD,
-
-    SHOWING_PASSWORDS_DONT_MATCH,
-    SHOWING_SUCCESS,
-
-    UNLOCKED
+    UNLOCKED,
+    WAITING_UI,
+    NONE
 };
 
 
@@ -50,10 +42,12 @@ class DigitalPasswordSystem {
 
         char _key;
         Input _input;
+        char _newPassword[MAX_SIZE];
 
         bool _begun = false;
 
         State _state = READING_PASSWORD;
+        State _nextState = NONE;
         
         char _keymap[256];
 
@@ -63,7 +57,18 @@ class DigitalPasswordSystem {
 
         inline void assertBegun();
 
-        void checkUnlocked();
+        void goTo(State state);
+        void startTransitionTo(State nextState);
+        void UItransitionTo(State state);
+        void onEnterState(State state);
+
+        void handleCheckingPassword();
+        void handleReadingPassword();
+        void handleReadingCurrentPassword();
+        void handleCheckingCurrentPassword();
+        void handleReadingNewPassword();
+        void handleConfirmingNewPassword();
+        void handleCheckingConfirmNewPassword();
 
         void handleCurrentPassword();
         void handleConfirmNewPassword(char *newPassword);
