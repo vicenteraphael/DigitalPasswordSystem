@@ -13,7 +13,6 @@
  * Ensure password length fits the LCD size
  * Add SHA-256
  * Add EEPROM password storage
- * Add state machine
  * Add increasing blocking timeout
  * Add event functions
  */
@@ -28,6 +27,7 @@ enum State {
 
     UNLOCKED,
     WAITING_UI,
+
     NONE
 };
 
@@ -53,6 +53,8 @@ class DigitalPasswordSystem {
 
         void setKeymap();
         void setKeyAction(char key, KeyType action);
+
+        KeyType readKey();
         KeyType handleKey();
 
         inline void assertBegun();
@@ -70,11 +72,7 @@ class DigitalPasswordSystem {
         void handleConfirmingNewPassword();
         void handleCheckingConfirmNewPassword();
 
-        void handleCurrentPassword();
-        void handleConfirmNewPassword(char *newPassword);
-
         void enter();
-        void changePassword();
         void clear();
         void _delete();
         void updateInput();
@@ -99,7 +97,6 @@ class DigitalPasswordSystem {
 
         void update();
 
-        KeyType readKey();
 };
 
 #endif
