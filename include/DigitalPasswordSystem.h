@@ -18,6 +18,27 @@
  * Add event functions
  */
 
+enum State {
+    READING_PASSWORD,
+    CHECKING_PASSWORD,
+
+    READING_CURRENT_PASSWORD,
+    READING_NEW_PASSWORD,
+    CONFIRMING_NEW_PASSWORD,
+
+    SHOWING_UNLOCKED,
+    SHOWING_INCORRECT,
+
+    SHOWING_ENTER_CURRENT_PASSWORD,
+    SHOWING_ENTER_NEW_PASSWORD,
+    SHOWING_CONFIRM_NEW_PASSWORD,
+
+    SHOWING_PASSWORDS_DONT_MATCH,
+    SHOWING_SUCCESS,
+
+    UNLOCKED
+};
+
 
 class DigitalPasswordSystem {
 
@@ -27,10 +48,12 @@ class DigitalPasswordSystem {
         DisplayManager *_displayManager;
         Buzzer *_buzzer;
 
-        bool _begun = false;
-
         char _key;
         Input _input;
+
+        bool _begun = false;
+
+        State _state = READING_PASSWORD;
         
         char _keymap[256];
 
@@ -42,9 +65,14 @@ class DigitalPasswordSystem {
 
         void checkUnlocked();
 
-        bool handleCurrentPassword();
-        char *readNewPassword();
-        bool handleConfirmNewPassword(char *newPassword);
+        void handleCurrentPassword();
+        void handleConfirmNewPassword(char *newPassword);
+
+        void enter();
+        void changePassword();
+        void clear();
+        void _delete();
+        void updateInput();
 
     public:
         void setPassword(const char *password);
@@ -64,13 +92,9 @@ class DigitalPasswordSystem {
         DigitalPasswordSystem(const char *password, LiquidCrystal &lcd, Keypad &keypad, int buzzerPin);
         ~DigitalPasswordSystem();
 
-        Input readInput();
+        void update();
 
-        void enter();
-        void changePassword();
-        void clear();
-        void _delete();
-        void updateInput();
+        KeyType readKey();
 };
 
 #endif

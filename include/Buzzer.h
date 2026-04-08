@@ -3,18 +3,13 @@
 
 #include <Arduino.h>
 
-enum State {
-    ON = true,
-    OFF = false
-};
-
 class Buzzer {
 
     private:
         const int _pin;
         unsigned long _lastBuzzTime = 0;
         unsigned long _duration = 0;
-        State _state = OFF;
+        bool _isBuzzing = false;
 
     public:
         Buzzer(const int buzzerPin);

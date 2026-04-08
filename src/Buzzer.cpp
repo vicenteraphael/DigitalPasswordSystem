@@ -6,7 +6,7 @@ void Buzzer::start(uint16_t note, unsigned long duration) {
     _duration = duration;
     _lastBuzzTime = millis();
     
-    if (_state == ON) {
+    if (_isBuzzing) {
         stop();
         delay(10); //needs to be non-blocking
     }
@@ -19,8 +19,10 @@ void Buzzer::stop() {
 }
 
 void Buzzer::update() {
-    if (_state == ON && (millis() - _lastBuzzTime >= _duration)) {
+    if (!_isBuzzing) return;
+
+    if (millis() - _lastBuzzTime >= _duration) {
         stop();
-        _state = OFF;
+        _isBuzzing = false;
     }
 }

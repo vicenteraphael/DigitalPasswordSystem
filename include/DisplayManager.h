@@ -11,6 +11,9 @@ class DisplayManager {
         LiquidCrystal *_lcd;
         Cursor *_cursor;
 
+        unsigned long _timeStartDisplaying;
+        bool _isDisplaying;
+
         void updateCursorDisplay();
         
     public:
@@ -19,6 +22,8 @@ class DisplayManager {
         DisplayManager(LiquidCrystal &lcd);
 
         void begin(const uint8_t columns, const uint8_t rows);
+
+        bool update();
 
         void print(const char *line1, const char *line2 = "");
         void putChar(char ch);

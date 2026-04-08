@@ -1,4 +1,5 @@
 #include "DigitalPasswordSystem.h"
+#include "EqualStrings.h"
 
 #define G4 (523)
 #define BUZZ_DURATION (2000)
@@ -100,19 +101,95 @@ void DigitalPasswordSystem::setKeyAction(char key, KeyType action) {
 // ================================ INPUT ================================
 
 
-void update() {
+void DigitalPasswordSystem::update() {
+    assertBegun();
+
+    switch (_state) {
+        case READING_PASSWORD:
+            if (readKey() == KEY_ENTER) {
+                _state = CHECKING_PASSWORD;
+            }
+            if (readKey() == KEY_CHANGE_PASSWORD) {
+                _state = SHOWING_ENTER_CURRENT_PASSWORD;
+                _displayManager->showEnterCurrentPassword();
+            }
+            break;
+
+        case CHECKING_PASSWORD:
+            checkUnlocked();
+            _state = READING_PASSWORD;
+            break;
+
+
+        case READING_CURRENT_PASSWORD:
+            if (readKey() == KEY_ENTER) {
+                handleCurrentPassword();
+                _displayManager->showEnterNewPassword();
+            }
+            break;
+
+        case READING_NEW_PASSWORD:
+            if (readKey() == KEY_ENTER) {
+                _state = SHOWING_CONFIRM_NEW_PASSWORD;
+                _displayManager->showConfirmNewPassword();
+            }
+            break;
+            
+        case CONFIRMING_NEW_PASSWORD:
+            char *newPassword;
+            strcpy(newPassword, _input.string);
+
+            if (readKey() == KEY_ENTER) {
+                handleConfirmNewPassword(newPassword);            
+            }
+            break;
+        
+        case UNLOCKED:
+        case SHOWING_SUCCESS:
+        case SHOWING_PASSWORDS_DONT_MATCH:
+        case SHOWING_INCORRECT:
+            if (_displayManager->update()) {
+                _state = READING_PASSWORD;
+            }
+            break;
+
+        case SHOWING_UNLOCKED:
+            if (_displayManager->update()) {
+                _state = UNLOCKED;
+            }
+            break;
+
+        case SHOWING_ENTER_CURRENT_PASSWORD:
+            if (_displayManager->update()) {
+                _state = READING_CURRENT_PASSWORD;
+                _displayManager->showInitialText("C:");
+            }
+            break;
+
+        case SHOWING_ENTER_NEW_PASSWORD:
+            if (_displayManager->update()) {
+                _state = READING_NEW_PASSWORD;
+                _displayManager->showInitialText("N:");
+            }
+            break;
+
+        case SHOWING_CONFIRM_NEW_PASSWORD:
+            if (_displayManager->update()) {
+                _state = CONFIRMING_NEW_PASSWORD;
+                _displayManager->showInitialText("N:");
+            }
+            break;
+    }
+    _buzzer->update();
+
     return;
 }
 
 //apply state machine
-Input DigitalPasswordSystem::readInput() {
-    assertBegun();
-    while (true) {
-        _key = _keypadManager->readKey();
-        KeyType operation = handleKey();
-        if (operation == KEY_ENTER)
-            return _input;
-    }
+KeyType DigitalPasswordSystem::readKey() {
+    _key = _keypadManager->readKey();
+    KeyType operation = handleKey();
+    return operation;
 }
 
 KeyType DigitalPasswordSystem::handleKey() {
@@ -163,48 +240,25 @@ void DigitalPasswordSystem::enter() {
   _input.finish();
 }
 
-bool DigitalPasswordSystem::handleCurrentPassword() {
-    _displayManager->showEnterCurrentPassword();
-
-    _displayManager->showInitialText("C:");
-
-    return strcmp(readInput().string, _passwordManager->getPassword()) == 0;
-}
-
-char *DigitalPasswordSystem::readNewPassword() {
-    _displayManager->showEnterNewPassword();
-
-    _displayManager->showInitialText("N:");
-
-    return readInput().string;
-}
-
-bool DigitalPasswordSystem::handleConfirmNewPassword(char *newPassword) {
-    _displayManager->showConfirmNewPassword();
-    
-    _displayManager->showInitialText("N:");
-
-    return strcmp(readInput().string, newPassword) == 0;
-}
-
-void DigitalPasswordSystem::changePassword() {
-
-    clear();
-    if (!handleCurrentPassword()) {
+void DigitalPasswordSystem::handleCurrentPassword() {
+    if (!equalStrings(_input.string, _passwordManager->getPassword())) {
         _displayManager->showIncorrect();
-        return;
+        _state = SHOWING_INCORRECT;
     }
+    else {
+        _state = READING_NEW_PASSWORD;
+    }
+}
 
-    clear();
-    char newPassword[MAX_SIZE];
-    strcpy(newPassword, readNewPassword());
-
-    if (!handleConfirmNewPassword(newPassword)) {
+void DigitalPasswordSystem::handleConfirmNewPassword(char *newPassword) {
+    if (!equalStrings(_input.string, newPassword)) {
         _displayManager->showPasswordsDontMatch();
+        _state = SHOWING_PASSWORDS_DONT_MATCH;
     }
     else {
         _passwordManager->set(newPassword);
         _displayManager->showSuccess();
+        _state = SHOWING_SUCCESS;
     }
 }
 
