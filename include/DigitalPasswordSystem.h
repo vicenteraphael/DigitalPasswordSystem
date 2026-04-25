@@ -35,18 +35,18 @@ enum State {
 class DigitalPasswordSystem {
 
     private:
-        PasswordManager *_passwordManager;
-        KeypadManager *_keypadManager;
-        DisplayManager *_displayManager;
-        Buzzer *_buzzer;
+        PasswordManager _passwordManager;
+        DisplayManager _displayManager;
+        KeypadManager _keypadManager;
+        Buzzer _buzzer;
 
         char _key;
         Input _input;
         char _newPassword[MAX_SIZE];
 
-        bool _begun = false;
+        bool _initialized = false;
 
-        State _state = READING_PASSWORD;
+        State _state = NONE;
         State _nextState = NONE;
         
         char _keymap[256];
@@ -78,25 +78,16 @@ class DigitalPasswordSystem {
         void updateInput();
 
     public:
-        void setPassword(const char *password);
-        void setDisplay(LiquidCrystal &lcd);
-        void setKeypad(Keypad &keypad);
-        void setBuzzer(int buzzerPin);
-        void set(const char *password, LiquidCrystal &lcd, Keypad &keypad, int buzzerPin);
+        DigitalPasswordSystem(const char *password, LiquidCrystal &lcd, Keypad &keypad, int buzzerPin);
 
         void begin(const uint8_t columns, const uint8_t rows);
+
+        void update();
 
         void setKeyEnter(char key);
         void setKeyDelete(char key);
         void setKeyClear(char key);
         void setKeyChangePassword(char key);
-
-        DigitalPasswordSystem();
-        DigitalPasswordSystem(const char *password, LiquidCrystal &lcd, Keypad &keypad, int buzzerPin);
-        ~DigitalPasswordSystem();
-
-        void update();
-
 };
 
 #endif

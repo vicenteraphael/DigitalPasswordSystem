@@ -1,13 +1,8 @@
 #include "KeypadManager.h"
 
-void KeypadManager::set(Keypad &keypad) {
-    _keypad = &keypad;
-}
 
-KeypadManager::KeypadManager(Keypad &keypad) {
-    set(keypad);
-}
+KeypadManager::KeypadManager(Keypad &keypad) : _keypad(keypad) {};
 
 char KeypadManager::readKey() {
-    return _keypad->getKey();
+    return _keypad.getKey();
 }

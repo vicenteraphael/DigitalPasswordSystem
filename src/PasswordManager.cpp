@@ -14,6 +14,7 @@ PasswordManager::PasswordManager(const char *password) {
 char *PasswordManager::getPassword() {
     return _password;
 }
+
 uint8_t PasswordManager::getPasswordSize() {
     return _passwordSize;
 }

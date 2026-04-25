@@ -8,8 +8,8 @@
 class DisplayManager {
     
     private:
-        LiquidCrystal *_lcd;
-        Cursor *_cursor;
+        LiquidCrystal &_lcd;
+        Cursor _cursor = Cursor(0, 0);
 
         unsigned long _timeStartDisplaying;
         bool _isDisplaying;
@@ -17,8 +17,6 @@ class DisplayManager {
         void updateCursorDisplay();
         
     public:
-        void setDisplay(LiquidCrystal &_lcd);
-
         DisplayManager(LiquidCrystal &lcd);
 
         void begin(const uint8_t columns, const uint8_t rows);

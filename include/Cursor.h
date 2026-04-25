@@ -9,7 +9,7 @@ struct Cursor {
     const uint8_t _maxY = 28;
 
     const uint8_t _startX = 2;
-    const uint8_t _startY = 2;
+    const uint8_t _startY = 0;
 
     uint8_t _x = _startX;
     uint8_t _y = _startY;

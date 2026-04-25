@@ -7,12 +7,10 @@
 class KeypadManager {
     
     private:
-        Keypad *_keypad;
+        Keypad &_keypad;
     
     public:
         KeypadManager(Keypad &keypad);
-
-        void set(Keypad &keypad);
 
         char readKey();
 };

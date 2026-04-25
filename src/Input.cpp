@@ -1,13 +1,18 @@
 #include "Input.h"
 
 void Input::add(char key){
-    string[index++] = key;
-    ++size;
+    if (index < MAX_SIZE - 1) {
+        string[index++] = key;
+        string[index] = '\0';
+        ++size;
+    }
 }
 
 void Input::pop(){
-    string[index--] = '\0';
-    --size;
+    if (index > 0) {
+        string[--index] = '\0';
+        --size;
+    }
 }
 
 void Input::clear(){
@@ -17,5 +22,5 @@ void Input::clear(){
 }
 
 void Input::finish(){
-    string[index--] = '\0';
+    string[index] = '\0';
 }

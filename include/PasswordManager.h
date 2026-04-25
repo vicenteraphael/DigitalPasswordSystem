@@ -8,7 +8,7 @@ class PasswordManager {
     
     private:
         char _password[MAX_SIZE];
-        uint8_t _passwordSize = strlen(_password);
+        uint8_t _passwordSize = 0;
 
     public:
         PasswordManager(const char *password);

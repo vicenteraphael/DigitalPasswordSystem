@@ -11,18 +11,17 @@ void Buzzer::start(uint16_t note, unsigned long duration) {
         delay(10); //needs to be non-blocking
     }
 
+    _isBuzzing = true;
     tone(_pin, note, duration);   
 }
 
 void Buzzer::stop() {
     noTone(_pin);
+    _isBuzzing = false;
 }
 
 void Buzzer::update() {
     if (!_isBuzzing) return;
 
-    if (millis() - _lastBuzzTime >= _duration) {
-        stop();
-        _isBuzzing = false;
-    }
+    if (millis() - _lastBuzzTime >= _duration) stop();
 }
