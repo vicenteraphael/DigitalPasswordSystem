@@ -2,12 +2,12 @@
 #define PASSWORDMANAGER_H
 
 #include <Arduino.h>
-#include "MaxSize.h"
+#include <LCD_MaxSize.h>
 
 class PasswordManager {
     
     private:
-        char _password[MAX_SIZE];
+        char _password[LCD_MAX_SIZE];
         uint8_t _passwordSize = 0;
 
     public:

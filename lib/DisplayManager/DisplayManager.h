@@ -3,7 +3,7 @@
 
 #include <Arduino.h>
 #include <LiquidCrystal.h>
-#include "Cursor.h"
+#include <Cursor.h>
 
 class DisplayManager {
     

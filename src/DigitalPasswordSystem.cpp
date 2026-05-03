@@ -20,10 +20,9 @@ DigitalPasswordSystem::DigitalPasswordSystem(const char *password, LiquidCrystal
 
 void DigitalPasswordSystem::begin(const uint8_t columns, const uint8_t rows) {
     if (!_initialized) {
-        Serial.begin(9600);
         Serial.println("Fatal: uninitialized...");
         Serial.println("Call DigitalPasswordSystem()");
-        while(true);
+        goTo(ERROR_STATE);
     }
 
     _displayManager.begin(columns, rows);
@@ -242,7 +241,7 @@ KeyType DigitalPasswordSystem::handleKey() {
             clear();
             return KEY_CLEAR;
         case KEY_DIGIT:
-            if (_input.index < MAX_SIZE - 1) {
+            if (_input.index < LCD_MAX_SIZE - 1) {
                 updateInput();
                 return KEY_DIGIT;
             }

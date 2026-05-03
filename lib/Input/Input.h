@@ -1,11 +1,11 @@
 #ifndef INPUT_H
 #define INPUT_H
 
-#include <Arduino.h>
-#include "MaxSize.h"
+#include <stdint.h>
+#include <LCD_MaxSize.h>
 
 struct Input {
-    char string[MAX_SIZE];
+    char string[LCD_MAX_SIZE];
     uint8_t size = 0;
     uint8_t index = 0;
 

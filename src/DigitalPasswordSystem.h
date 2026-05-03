@@ -1,12 +1,13 @@
 #ifndef DIGITALPASSWORDSYSTEM_H
 #define DIGITALPASSWORDSYSTEM_H
 
-#include "Input.h"
-#include "Buzzer.h"
-#include "KeyType.h"
-#include "PasswordManager.h"
-#include "KeypadManager.h"
-#include "DisplayManager.h"
+#include <LCD_MaxSize.h>
+#include <Input.h>
+#include <Buzzer.h>
+#include <KeyType.h>
+#include <PasswordManager.h>
+#include <KeypadManager.h>
+#include <DisplayManager.h>
 
 /**
  * TODO:
@@ -28,8 +29,12 @@ enum State {
     UNLOCKED,
     WAITING_UI,
 
+    ERROR_STATE,
+
     NONE
 };
+
+#define KEYMAP_SIZE (256)
 
 
 class DigitalPasswordSystem {
@@ -42,14 +47,14 @@ class DigitalPasswordSystem {
 
         char _key;
         Input _input;
-        char _newPassword[MAX_SIZE];
+        char _newPassword[LCD_MAX_SIZE];
 
         bool _initialized = false;
 
         State _state = NONE;
         State _nextState = NONE;
         
-        char _keymap[256];
+        char _keymap[KEYMAP_SIZE];
 
         void setKeymap();
         void setKeyAction(char key, KeyType action);

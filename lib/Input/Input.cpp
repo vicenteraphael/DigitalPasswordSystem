@@ -1,7 +1,7 @@
 #include "Input.h"
 
 void Input::add(char key){
-    if (index < MAX_SIZE - 1) {
+    if (index < LCD_MAX_SIZE - 1) {
         string[index++] = key;
         string[index] = '\0';
         ++size;

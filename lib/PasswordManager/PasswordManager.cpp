@@ -1,5 +1,5 @@
 #include "PasswordManager.h"
-#include "EqualStrings.h"
+#include <EqualStrings.h>
 
 void PasswordManager::set(const char *password) {
     strncpy(_password, password, strlen(password));
