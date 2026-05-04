@@ -13,42 +13,35 @@ DigitalPasswordSystem::DigitalPasswordSystem(const char *password, LiquidCrystal
     _keypadManager(keypad),
     _buzzer(buzzerPin) {
         _initialized = true;
+        _stateMachineManager.onEnterState(onEnterState);
     }
 
 
 // ================================ INITIALIZATION ================================
 
-void DigitalPasswordSystem::begin(const uint8_t columns, const uint8_t rows) {
-    if (!_initialized) {
-        Serial.println("Fatal: uninitialized...");
-        Serial.println("Call DigitalPasswordSystem()");
-        goTo(ERROR_STATE);
-    }
-
-    _displayManager.begin(columns, rows);
-    setKeymap();
-    goTo(READING_PASSWORD);
+inline void printInitializationError() {
+    Serial.println("Fatal: uninitialized...");
+    Serial.println("Call DigitalPasswordSystem()");
 }
 
-inline void DigitalPasswordSystem::assertBegun() {
-    if (!_initialized) while(true);
+bool DigitalPasswordSystem::assertInitialized() {
+    if (!_initialized) {
+        printInitializationError();
+        _stateMachineManager.goTo(ERROR_STATE);
+        return false;
+    }
+    return !(_stateMachineManager._state == ERROR_STATE);
+}
+
+void DigitalPasswordSystem::begin(const uint8_t columns, const uint8_t rows) {
+    if (!assertInitialized()) return;
+    _displayManager.begin(columns, rows);
+    _keypadManager.setKeymap();
+    _stateMachineManager.goTo(READING_PASSWORD);
 }
 
 
 // ================================ KEYMAP ================================
-
-void DigitalPasswordSystem::setKeymap() {
-    for (uint8_t i = 0; i < sizeof(_keymap); ++i) {
-        _keymap[i] = KEY_NONE;
-    }
-    for (char ch = '0'; ch <= '9'; ++ch) {
-        _keymap[(uint8_t)ch] = KEY_DIGIT;
-    }
-    setKeyEnter('A');
-    setKeyChangePassword('B');
-    setKeyClear('C');
-    setKeyDelete('D');
-}
 
 void DigitalPasswordSystem::setKeyEnter(char key) {
     setKeyAction(key, KEY_ENTER);
@@ -67,7 +60,7 @@ void DigitalPasswordSystem::setKeyDelete(char key) {
 }
 
 void DigitalPasswordSystem::setKeyAction(char key, KeyType action) {
-    _keymap[(uint8_t)key] = action;
+    _keypadManager._keymap[(uint8_t)key] = action;
 }
 
 
@@ -75,34 +68,11 @@ void DigitalPasswordSystem::setKeyAction(char key, KeyType action) {
 
 // -------------------------------- TRANSITIONS --------------------------------
 
-void DigitalPasswordSystem::goTo(State state) {
-    _state = state;
-    onEnterState(state);
-}
-
-void DigitalPasswordSystem::startTransitionTo(State nextState) {
-    _input.clear();
-    _state = WAITING_UI;
-    _nextState = nextState;
-}
-
-void DigitalPasswordSystem::UItransitionTo(State state) {
-    _state = state;
-    _nextState = NONE;
-    onEnterState(state);           
-}
-
-void DigitalPasswordSystem::onEnterState(State state) {
-    switch(state) {
+void DigitalPasswordSystem::onEnterState() {
+    switch(_stateMachineManager._state) {
         case READING_PASSWORD:
             _displayManager.showInitialText("P:");
             break;
-        case READING_CURRENT_PASSWORD:
-            _displayManager.showInitialText("C:");
-            break;
-        case READING_NEW_PASSWORD:
-        case CONFIRMING_NEW_PASSWORD:
-            _displayManager.showInitialText("N:");
         default:
             break;
     }
@@ -111,78 +81,58 @@ void DigitalPasswordSystem::onEnterState(State state) {
 // -------------------------------- READING PASSWORD --------------------------------
 
 void DigitalPasswordSystem::handleReadingPassword() {
-    KeyType keytype = readKey();
-    if (keytype == KEY_ENTER) {
-        goTo(CHECKING_PASSWORD);
-    }
-    else if (keytype == KEY_CHANGE_PASSWORD) {
-        _displayManager.showEnterCurrentPassword();
-        startTransitionTo(READING_CURRENT_PASSWORD);
+    KeyType keytype = _keypadManager.readKey();
+
+    _buzzer.start(G4, BUZZ_DURATION);
+
+    switch (keytype) {
+        case KEY_ENTER:
+            enter();
+            _stateMachineManager.goTo(CHECKING_PASSWORD);
+            break;
+
+        case KEY_CHANGE_PASSWORD:
+            _displayManager.showEnterCurrentPassword();
+            _stateMachineManager.startTransitionTo(READING_CURRENT_PASSWORD);
+            break;
+
+        case KEY_DELETE:
+            _delete();
+            break;
+
+        case KEY_CLEAR:
+            clear();
+            break;
+
+        case KEY_DIGIT:
+            if (_input.index < LCD_MAX_SIZE - 1)
+                updateInput();
+            break;
+
+        default:
+            break;
     }
 }
 
 void DigitalPasswordSystem::handleCheckingPassword() {
     if (_passwordManager.check(_input.string)) {
         _displayManager.showUnlocked();
-        startTransitionTo(UNLOCKED);
+        _stateMachineManager.startTransitionTo(UNLOCKED);
     }
     else {
         _displayManager.showIncorrect();
-        startTransitionTo(READING_PASSWORD);
+        _stateMachineManager.startTransitionTo(READING_PASSWORD);
     }
 }
 
-// -------------------------------- CHANGING PASSWORD --------------------------------
 
-void DigitalPasswordSystem::handleReadingCurrentPassword() {
-    if (readKey() == KEY_ENTER) {
-        handleCheckingCurrentPassword();
-    }
-}
-
-void DigitalPasswordSystem::handleCheckingCurrentPassword() {
-    if (!equalStrings(_input.string, _passwordManager.getPassword())) {
-        _displayManager.showIncorrect();
-        startTransitionTo(READING_PASSWORD);
-    }
-    else {
-        _displayManager.showEnterNewPassword();
-        startTransitionTo(READING_NEW_PASSWORD);
-    }
-}
-
-void DigitalPasswordSystem::handleReadingNewPassword() {
-    if (readKey() == KEY_ENTER) {
-        strcpy(_newPassword, _input.string);
-        _displayManager.showConfirmNewPassword();
-        startTransitionTo(CONFIRMING_NEW_PASSWORD);
-    }
-}
-
-void DigitalPasswordSystem::handleConfirmingNewPassword() {
-    if (readKey() == KEY_ENTER) {
-        handleCheckingConfirmNewPassword();
-    }
-}
-
-void DigitalPasswordSystem::handleCheckingConfirmNewPassword() {
-    if (!equalStrings(_input.string, _newPassword)) {
-        _displayManager.showPasswordsDontMatch();
-        startTransitionTo(READING_PASSWORD);
-    }
-    else {
-        _passwordManager.set(_newPassword);
-        _displayManager.showSuccess();
-        startTransitionTo(READING_PASSWORD);
-    }
-}
 
 // -------------------------------- UPDATING STATES --------------------------------
 
 void DigitalPasswordSystem::update() {
-    assertBegun();
+    if (!assertInitialized()) return;
 
-    switch (_state) {
+    switch (_stateMachineManager._state) {
         case READING_PASSWORD:
             handleReadingPassword();
             break;
@@ -191,21 +141,13 @@ void DigitalPasswordSystem::update() {
             handleCheckingPassword();
             break;
 
-        case READING_CURRENT_PASSWORD:
-            handleReadingCurrentPassword();
-            break;
-
-        case READING_NEW_PASSWORD:
-            handleReadingNewPassword();
-            break;
-            
-        case CONFIRMING_NEW_PASSWORD:
-            handleConfirmingNewPassword();
-            break;
+        /** TODO:
+        * Add change password case
+        */
 
         case WAITING_UI:
             if (_displayManager.update())
-                UItransitionTo(_nextState);
+                _stateMachineManager.UItransitionTo(_stateMachineManager._nextState);
 
         default:
             break;
@@ -214,42 +156,6 @@ void DigitalPasswordSystem::update() {
     _buzzer.update();
 
     return;
-}
-
-// ================================ HANDLING CHARACTER READING ================================
-
-KeyType DigitalPasswordSystem::readKey() {
-    _key = _keypadManager.readKey();
-    if (_key == NO_KEY) {
-        return KEY_NONE;
-    }
-    return handleKey();
-}
-
-KeyType DigitalPasswordSystem::handleKey() {
-  
-    switch (_keymap[(uint8_t)_key]) {
-        case KEY_ENTER:
-            enter();
-            return KEY_ENTER;
-        case KEY_CHANGE_PASSWORD:
-            return KEY_CHANGE_PASSWORD;
-        case KEY_DELETE:
-            _delete();
-            return KEY_DELETE;
-        case KEY_CLEAR:
-            clear();
-            return KEY_CLEAR;
-        case KEY_DIGIT:
-            if (_input.index < LCD_MAX_SIZE - 1) {
-                updateInput();
-                return KEY_DIGIT;
-            }
-    }
-
-    _buzzer.start(G4, BUZZ_DURATION);
-    
-    return KEY_NONE;
 }
 
 
